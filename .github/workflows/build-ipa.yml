@@ -1,0 +1,24 @@
+name: Build Unsigned IPA
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          chmod +x scripts/setup.sh
+          ./scripts/setup.sh
+          npm install
+          npm run build
+      - run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r ~/Library/Developer/Xcode/DerivedData/*/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r RedAlert2.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RedAlert2-iPad
+          path: RedAlert2.ipa
